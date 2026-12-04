@@ -1,46 +1,38 @@
 class Solution {
-    vector<vector<char>> board;
-    int directions[8][2] = {{0, 1}, {1, 0}, {1, 1}, {0, -1}, {-1, 0}, {-1, 1}, {1, -1}, {-1, -1}};
-public:
-    int mines(vector<int>& click) {
-        int xx = click[0];
-       int yy = click[1];
-       int count = 0;
-       for (auto direction : directions) {
-        int x = xx + direction[0];
-        int y = yy + direction[1];
-        if (x < 0 || y < 0 || x >= board.size() || y >= board[0].size() || !(board[x][y] == 'M')) {
-        continue;
-       } 
-       count++;
-       }
-       return count;
+    vector<vector<int>> adj = {{0, 1}, {1, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}, {-1, 0}, {0, -1}};
+    bool isValid(int x, int y, vector<vector<char>>& board) {
+        return !(x < 0 || y < 0 || x >= board.size() || y >= board[0].size());
     }
-    void helper(vector<int> click) {
-        int x = click[0];
-       int y = click[1];
-       if (x < 0 || y < 0 || x >= board.size() || y >= board[0].size() || !(board[x][y] == 'M' || board[x][y] == 'E')) {
-        return;
-       }
-       if (board[x][y] == 'M') {
-        board[x][y] = 'X';
-        return; 
-       } else if (board[x][y] == 'E') {
-        int minees = mines(click);
-        if (minees == 0) {
-            board[x][y] = 'B';
-            for (auto direction : directions) {
-                auto vec = {click[0] + direction[0], click[1] + direction[1]};
-                helper(vec);
+    int adjacent(int x, int y, vector<vector<char>>& board) {
+        int count = 0;
+        for (auto& direction : adj) {
+            if (isValid(x + direction[0], y + direction[1], board) && board[x + direction[0]][y + direction[1]] == 'M') {
+                count++;
             }
-        } else {
-            board[x][y] = '0' + minees;
         }
-       }
+        return count;
     }
-    vector<vector<char>> updateBoard(vector<vector<char>>& board_input, vector<int>& click) {
-        board = board_input;
-        helper(click);
+public:
+    vector<vector<char>> updateBoard(vector<vector<char>>& board, vector<int>& click) {
+        int x = click[0], y = click[1];
+        if (!isValid(x, y, board) || (board[x][y] != 'M' &&  board[x][y] != 'E')) {
+            return board;
+        }
+        if (board[x][y] == 'M') {
+            board[x][y] = 'X';
+            return board;
+        }
+        int count = adjacent(x, y, board);
+        if (count != 0) {
+            board[x][y] = '0' + count;
+            return board;
+        } else {
+            board[x][y] = 'B';
+            for (auto& direction : adj) {
+                vector<int> next = {x + direction[0], y + direction[1]};
+                updateBoard(board, next);
+            }
+        }
         return board;
     }
 };
