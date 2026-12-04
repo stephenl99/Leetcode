@@ -8,38 +8,34 @@
  */
 
 class Solution {
-public:
-    int helper(Sea& sea, vector<int> bottomLeft, vector<int> topRight) {
-        if (topRight[0] < bottomLeft[0] || topRight[1] < bottomLeft[1]) {
+    int solve(Sea& sea, vector<int> bottomLeft, vector<int> topRight) {
+        int h_dist = topRight[0] - bottomLeft[0];
+        int v_dist = topRight[1] - bottomLeft[1];
+        int h_mid = bottomLeft[0] + (h_dist) / 2;
+        int v_mid = bottomLeft[1] + (v_dist) / 2;
+        if (h_dist < 0 || v_dist < 0) {
             return 0;
         }
-        int has = sea.hasShips(topRight, bottomLeft);
-        if (!has) {
+        int count = sea.hasShips(topRight, bottomLeft);
+        if (!count) {
             return 0;
         }
-        int count = 0;
-        int horizontal_dist = topRight[0] - bottomLeft[0];
-        int vertical_dist = topRight[1] - bottomLeft[1];
-        int h_mid = bottomLeft[0] + (horizontal_dist / 2);
-        int v_mid = bottomLeft[1] + (vertical_dist / 2);
+        if (h_dist == 0 && v_dist == 0) {
+            return count;
+        }
+        // Bottom-left
+vector<vector<vector<int>>> quads = {{bottomLeft, {h_mid, v_mid}},
+{{h_mid + 1, bottomLeft[1]}, {topRight[0], v_mid}},
+{{bottomLeft[0], v_mid + 1}, {h_mid, topRight[1]}},
+{{h_mid + 1, v_mid + 1}, topRight}};
 
-        if (horizontal_dist == 0 && vertical_dist == 0) {
-            return 1;
-        } else if (horizontal_dist == 0) {
-            return helper(sea, {bottomLeft[0], v_mid + 1}, topRight) + 
-            helper(sea, bottomLeft, {topRight[0], v_mid});
-        } else if (vertical_dist == 0) {
-            return helper(sea, {h_mid + 1, bottomLeft[1]}, topRight) + 
-            helper(sea, bottomLeft, {h_mid, topRight[1]});
-        } else {
-            return helper(sea, {h_mid, v_mid + 1}, topRight) + 
-            helper(sea, {bottomLeft[0], v_mid}, {h_mid - 1, topRight[1]}) + 
-            helper(sea, bottomLeft, {h_mid, v_mid - 1}) + 
-            helper(sea, {h_mid + 1, bottomLeft[1]}, {topRight[0], v_mid})
-            + helper(sea, {h_mid, v_mid}, {h_mid, v_mid});
-        }
+
+        return solve(sea, quads[0][0], quads[0][1]) + solve(sea, quads[1][0], quads[1][1]) + solve(sea, quads[2][0], quads[2][1]) + solve(sea, quads[3][0], quads[3][1]);
+
     }
+public:
     int countShips(Sea sea, vector<int> topRight, vector<int> bottomLeft) {
-        return helper(sea, bottomLeft, topRight);
+        return solve(sea, bottomLeft, topRight);
+
     }
 };
