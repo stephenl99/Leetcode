@@ -1,22 +1,20 @@
 class MyCircularQueue {
 public:
+    int k;
     vector<int> slots;
-    int head;
-    int tail;
-    int capacity;
+    int head = 0;
+    int tail = 0;
     MyCircularQueue(int k) {
-        slots.resize(k);
-        capacity = k;
-        head = 0;
-        tail = 0;
+        this->k = k;
+        slots.resize(k, 0);
     }
     
     bool enQueue(int value) {
         if (isFull()) {
             return false;
         }
-        slots[tail % capacity] = value;
-        tail++;
+        slots[head % k] = value;
+        head++;
         return true;
     }
     
@@ -24,7 +22,7 @@ public:
         if (isEmpty()) {
             return false;
         }
-        head++;
+        tail++;
         return true;
     }
     
@@ -32,22 +30,22 @@ public:
         if (isEmpty()) {
             return -1;
         }
-        return slots[head % capacity];
+        return slots[tail % k];
     }
     
     int Rear() {
         if (isEmpty()) {
             return -1;
         }
-        return slots[(tail - 1) % capacity];
+        return slots[(head - 1) % k];
     }
     
     bool isEmpty() {
-        return (tail == head);
+        return head == tail;
     }
     
     bool isFull() {
-        return (tail - head == capacity);
+        return head > tail && ((head % k) == (tail % k));
     }
 };
 
