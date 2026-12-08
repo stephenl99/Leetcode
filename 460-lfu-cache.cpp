@@ -1,52 +1,53 @@
+struct Node {
+    int val;
+    int height;
+    int key;
+};
 class LFUCache {
+private:
+int capacity;
+int size = 0;
+map<int, list<Node>> levels;
+unordered_map<int, list<Node>::iterator> it_map;
 public:
-    unordered_map<int, list<pair<int, int>>> freqs;
-    unordered_map<int, pair<int, list<pair<int, int>>::iterator>> mapping;
-    int min_level = 1;
-    int size = 0;
-    int capacity;
-
-    void insert(int key, int val, int level) {
-        freqs[level].push_front(pair(key, val));
-        mapping[key] = pair(level, freqs[level].begin());
-    }
-    void remove(int key) {
-        auto it = mapping[key];
-        freqs[it.first].erase(it.second);
-        mapping.erase(key);
-    }
-    void increment(int key, int value) {
-        int level = mapping[key].first + 1;
-        remove(key);
-        insert(key, value, level);
-        if (min_level == level - 1 && freqs[level - 1].size() == 0) {
-            min_level++;
-        }
-    }
     LFUCache(int capacity) {
-        this->capacity = capacity;
+       this->capacity = capacity; 
     }
     
     int get(int key) {
-        if (!mapping.contains(key)) {
-            return -1;
+        if (it_map.contains(key)) {
+            int val = it_map[key]->val;
+            int height = it_map[key]->height;
+            levels[height].erase(it_map[key]);
+            levels[height + 1].push_front(Node(val, height + 1, key));
+            it_map[key] = levels[height + 1].begin();
+            if (levels[height].size() == 0) {
+                levels.erase(height);
+            }
+            return val;
         }
-        increment(key, mapping[key].second->second);
-        return mapping[key].second->second;
+        return -1;
     }
     
     void put(int key, int value) {
-        if (mapping.contains(key)) {
-            increment(key, value);
-            return;
+        if (it_map.contains(key)) {
+            get(key);
+            it_map[key]->val = value;
+        } else {
+            if (size == capacity) {
+                int height = levels.begin()->first;
+                Node to_remove = levels.begin()->second.back();
+                it_map.erase(to_remove.key);
+                levels.begin()->second.pop_back();
+                size--;
+                if (levels.begin()->second.size() == 0) {
+                    levels.erase(levels.begin()->first);
+                }
+            }
+            levels[1].emplace_front(value, 1, key);
+            it_map[key] = levels[1].begin();
+            size++;
         }
-        if (size == capacity) {
-            remove(freqs[min_level].back().first);
-            size--;
-        }
-        insert(key, value, 1);
-        size++;
-        min_level = 1;
     }
 };
 
